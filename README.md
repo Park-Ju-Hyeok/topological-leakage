@@ -49,7 +49,7 @@ Setting: a cochain complex `C⁰ → C¹ → C² → ⋯` with dynamics `ẋ_k =
 | Proposition 2 | Formula for `L_k`, the bound `‖h‖/√(‖c‖²+‖h‖²)` with equality iff `q = b`, the harmonic identity, and `L_k ≡ 0` for self-adjoint `A_{k+1}` that preserves `H`. |
 | Example (4-cycle) | `L_0 = 1` is possible; a symmetric PSD family gives `L_0 = 1/√(1+μ) → 1`, so symmetry and PSD alone do not bound `L_k` away from 1. |
 | Proposition 3 | If `‖T‖ ≤ τ` and `S` is injective with smallest singular value `σ`, then `R ≤ τ/√(τ²+σ²)`. |
-| Theorem 6 | `R_max = √λ_max(W^{-1/2} G W^{-1/2})`, with `G = T*T`, `F = S*S`, `W = (G+F)|_{N^⊥}`, `N = ker T ∩ ker S` (a generalized eigenvalue formula). |
+| Theorem 6 | `R_max = √λ_max(W^{-1/2} G W^{-1/2})`, with `G = T*T`, `F = S*S`, `W = (G+F)|_{N^\perp}`|_{N^⊥}`, `N = ker T ∩ ker S` (a generalized eigenvalue formula). |
 | Theorem 7 | If `T ≠ 0`: `R_max < 1 ⇔ ker S ⊆ ker T`. |
 | Remark 1 | `R_max` is sharp: for a given `A_{k+1}` some `x` and `A_k` attain it. **Added when merging; not in the original A-01 note.** |
 
