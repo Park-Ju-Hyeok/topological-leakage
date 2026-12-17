@@ -1,0 +1,15 @@
+Section 2.3 (two-step leakage b -> z -> h)
+  beta=0.0000 eps_B=0.7000 a=0.7000 eta*=0.7000 (t=0.7)
+  [OK] beta = 0
+  [OK] eps_B = a = eta* = |t|
+  [OK] Theorem 3: beta <= eta* <= min(eps_B, a)
+Section 2.4 (intermediate subspace V = B + span{z1})
+  eps_B=1.3000 a=1.3000 leak(V)=0.00e+00 (s=1.3)
+  [OK] eps_B = a = s
+  [OK] (I-P_V)AP_V = 0 on V = B + span{z1}, i.e. eta* = 0
+  [OK] B <= V <= K (V is a subspace of K)
+ALL EXAMPLES OK
+
+real	0m0.080s
+user	0m0.071s
+sys	0m0.008s

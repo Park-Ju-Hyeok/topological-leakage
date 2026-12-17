@@ -1,0 +1,11 @@
+edges=32, dim B=15, dim Z=16, dim H=1
+uniform diffusion            op  beta=0.0000 eta<=0.0000 eps_B=0.0000 a=0.0000
+uniform diffusion            fro beta=0.0000 eta<=0.0000 eps_B=0.0000 a=0.0000
+heterogeneous diffusion      op  beta=0.2601 eta<=0.2780 eps_B=0.8194 a=0.3060
+heterogeneous diffusion      fro beta=0.2601 eta<=0.3060 eps_B=0.9891 a=0.3060
+tanh layer Jacobian          op  beta=0.0963 eta<=0.1167 eps_B=0.2089 a=0.1502
+tanh layer Jacobian          fro beta=0.0963 eta<=0.1466 eps_B=0.3738 a=0.1502
+
+real	0m11.230s
+user	0m11.112s
+sys	0m0.044s

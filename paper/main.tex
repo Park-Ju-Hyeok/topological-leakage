@@ -1,0 +1,510 @@
+\documentclass[11pt,a4paper]{article}
+
+% Compile with XeLaTeX:  latexmk -xelatex main.tex
+\usepackage[margin=1in]{geometry}
+\usepackage{newunicodechar}
+\newunicodechar{β}{\ensuremath{\beta}}
+\newunicodechar{η}{\ensuremath{\eta}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{→}{\ensuremath{\to}}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,calc,enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\emergencystretch=3em
+\sloppy
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\setlength{\tabcolsep}{4pt}
+
+\title{Minimal modifications that prevent harmonic leakage on meshes and simplicial complexes}
+\author{Park JuHyeok\\[2pt]\small ORCID: \href{https://orcid.org/0009-0003-7180-273X}{0009-0003-7180-273X}}
+\date{December 18, 2026\\[2pt]\small Working draft --- not peer reviewed. See the repository README for proof status}
+
+\begin{document}
+\maketitle
+
+\hypertarget{abstract}{%
+\section*{Abstract}\label{abstract}}
+
+When linear dynamics are iterated, a harmonic component may arise from
+the exact component; we call this ``leakage''. This document sets out
+the theory of the smallest modification that blocks leakage permanently,
+together with numerical experiments on triangle meshes and simplicial
+neural networks (SNNs).
+
+\begin{itemize}
+\tightlist
+\item
+  The size of the minimal modification is equivalent to the problem of
+  choosing one invariant subspace.
+\item
+  Removing only the harmonic component (V=K) is cheap because it is
+  low-rank.
+\item
+  Restricting the modification to the local stencil of the mesh makes it
+  much larger, and in the experiments stability could also be lost.
+\item
+  Driving leakage to zero often did not improve accuracy much. If
+  circulation generation is genuine physics, projection is harmful.
+\end{itemize}
+
+\hypertarget{setting}{%
+\section{Setting}\label{setting}}
+
+\hypertarget{hodge-decomposition-on-a-mesh}{%
+\subsection{Hodge decomposition on a
+mesh}\label{hodge-decomposition-on-a-mesh}}
+
+Let \(C^1=\mathbb R^N\) be the space of values on edges (1-cochains).
+\(\delta_0\) is the vertex-to-edge difference, \(\delta_1\) is the
+edge-to-triangle curl, and \(\delta_1\delta_0=0\). Then the orthogonal
+decomposition \[
+C^1=B\oplus Z\oplus\mathcal H,\quad B=\operatorname{im}\delta_0,\ Z=\operatorname{im}\delta_1^*,\ \mathcal H=\ker\delta_0^*\cap\ker\delta_1
+\] holds. Here \(K=B\oplus Z=\mathcal H^\perp\),
+\(L_1=\delta_0\delta_0^*+\delta_1^*\delta_1\), and \(H,P_V\) are
+orthogonal projections. In a two-dimensional domain,
+\(q=\dim\mathcal H\) is the number of holes.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Symbol
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Fluids and meshes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SNN
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(B\) & potential (gradient) flow & signal coming up from nodes \\
+\(Z\) & rotational part & signal coming down from faces \\
+\(\mathcal H\) & circulation around holes & topological features \\
+\(A\) & (linearization of) the time-stepping operator & (Jacobian of) a
+layer operator \\
+\end{longtable}
+
+The theory uses only the orthogonal decomposition
+\(B\oplus Z\oplus\mathcal H\), so it applies unchanged to a general
+degree \(k\).
+
+If cell sizes are non-uniform and the inner product is given by a mass
+matrix \(M\), apply the theory after replacing \(A\) with
+\(\tilde A=M^{1/2}AM^{-1/2}\).
+
+\hypertarget{problem}{%
+\subsection{Problem}\label{problem}}
+
+\[
+\eta^*=\min\{\|E\|:\ H(A+E)^nP_B=0\ \ \forall n\ge0\}
+\] We use the following three quantities: \[
+\beta=\|HAP_B\|,\qquad\varepsilon_B=\|(I-P_B)AP_B\|,\qquad a=\|HAP_K\|
+\] \(\beta\) is the amount leaking in a single step from now. Unless
+stated otherwise, the norm is the operator norm.
+
+\hypertarget{theory}{%
+\section{Theory}\label{theory}}
+
+\hypertarget{invariant-subspace-condition}{%
+\subsection{Invariant subspace
+condition}\label{invariant-subspace-condition}}
+
+\begin{theorem}
+\(H(A+E)^nP_B=0\) for all \(n\) if and only if there
+is a \(V\) with \(B\subseteq V\subseteq K\) and \((A+E)V\subseteq V\).
+\end{theorem}
+
+\begin{proof}
+If the condition holds, then
+\(V=\operatorname{span}\{(A+E)^nB:n\ge0\}\) contains \(B\), is
+invariant, and is orthogonal to \(\mathcal H\). Conversely, if such a
+\(V\) exists, then \((A+E)^nB\subseteq V\subseteq K\).
+\end{proof}
+
+\hypertarget{geometric-form}{%
+\subsection{Geometric form}\label{geometric-form}}
+
+Let \(\mathcal V=\{V:B\subseteq V\subseteq K\}\).
+
+\begin{theorem}
+\(\eta^*=\min_{V\in\mathcal V}\|(I-P_V)AP_V\|\).
+\end{theorem}
+
+\begin{proof}
+If \((A+E)V\subseteq V\), then \((I-P_V)(A+E)P_V=0\), so
+\(\|E\|\ge\|(I-P_V)AP_V\|\). The choice \(E=-(I-P_V)AP_V\) attains
+equality. The family of \(V=B\oplus W\) (\(W\subseteq Z\)) is compact
+and the objective is continuous, so the minimum exists.
+\end{proof}
+
+This proof also holds verbatim for the Frobenius norm.
+
+\hypertarget{upper-and-lower-bounds}{%
+\subsection{Upper and lower bounds}\label{upper-and-lower-bounds}}
+
+\begin{theorem}
+\(\beta\le\eta^*\le\min(\varepsilon_B,a)\).
+\end{theorem}
+
+\begin{proof}
+If \(V\in\mathcal V\), then \(H(I-P_V)=H\) and
+\(P_VP_B=P_B\), so \(HAP_B=H[(I-P_V)AP_V]P_B\). The upper bound follows
+by substituting \(V=B\) and \(V=K\).
+\end{proof}
+
+If \(\dim Z\le1\), then \(\mathcal V=\{B,K\}\), so
+\(\eta^*=\min(\varepsilon_B,a)\).
+
+\textbf{\(\eta^*>0\) is possible even when \(\beta=0\).} Let
+\(B,Z,\mathcal H\) each be one-dimensional with unit vectors \(b,z,h\).
+If \(A=t(zb^T+hz^T)\) with \(t\ne0\), then \(\beta=0\), but
+\(\varepsilon_B=a=|t|\), so \(\eta^*=|t|\). This is because it leaks in
+two steps, \(b\to z\to h\).
+
+\hypertarget{an-intermediate-subspace-can-be-better}{%
+\subsection{An intermediate subspace can be
+better}\label{an-intermediate-subspace-can-be-better}}
+
+\begin{theorem}
+If \(\dim Z\ge2\), it is possible that
+\(\eta^*<\min(\varepsilon_B,a)\).
+\end{theorem}
+
+\textbf{Example.} On the disjoint union of two filled triangles and one
+hollow triangle, \(\dim Z=2\) and \(\dim\mathcal H=1\). For a unit
+vector \(b\in B\), orthonormal \(z_1,z_2\in Z\), \(h\in\mathcal H\) and
+\(s>0\), let \(A=s(z_1b^T+hz_2^T)\). Then \(\varepsilon_B=a=s\), but
+\(\eta^*=0\). Since \(Ab=sz_1\), \(Az_1=0\), and vectors of \(B\)
+orthogonal to \(b\) are mapped to 0, the subspace
+\(V=B\oplus\operatorname{span}\{z_1\}\) is invariant. Note that this
+\(A\) is a nonlocal operator connecting separate components.
+
+For \(\dim Z\ge2\) there is no general algorithm for computing
+\(\eta^*\). Here an upper bound is obtained by nonconvex optimization.
+
+\hypertarget{self-adjoint-dynamics}{%
+\subsection{Self-adjoint dynamics}\label{self-adjoint-dynamics}}
+
+\begin{theorem}
+If \(A=A^*\), then in the operator norm the minimum
+remains \(\eta^*\) even when restricted to \(E=E^*\). If \(A\) is PSD,
+it remains PSD after the modification.
+\end{theorem}
+
+\begin{proof}
+With \(P=P_V\), \(Q=I-P\) and \(E=-(QAP+PAQ)\), we have
+\(A+E=PAP+QAQ\). Since \(E\) consists only of two mutually adjoint
+off-diagonal blocks, \(\|E\|=\|QAP\|\).
+\end{proof}
+
+In the Frobenius norm this symmetric modification has size
+\(\sqrt2\|QAP\|_F\), so the ``no extra cost'' statement does not hold.
+
+\hypertarget{how-to-apply}{%
+\section{How to apply}\label{how-to-apply}}
+
+\hypertarget{meshes-and-fluids}{%
+\subsection{Meshes and fluids}\label{meshes-and-fluids}}
+
+\begin{itemize}
+\tightlist
+\item
+  Uniform diffusion \(I-\Delta t\,L_1\) preserves the decomposition, so
+  \(\eta^*=0\).
+\item
+  Heterogeneous viscosity, distorted grids and learned surrogate models
+  can mix the components.
+\item
+  Incompressible flow removes \(B\) by pressure projection. To see
+  ``rotation to circulation'' leakage, the source must be taken as
+  \(Z\). If the state space is only \(Z\oplus\mathcal H\), there is no
+  intermediate space and \(\eta^*=\|HAP_Z\|\).
+\item
+  Circulation created by no-slip boundaries or external forces is
+  legitimate physics and must not be blocked.
+\end{itemize}
+
+\hypertarget{snn}{%
+\subsection{SNN}\label{snn}}
+
+\begin{itemize}
+\tightlist
+\item
+  A linear layer whose filter is
+  \(h_0I+\sum a_iL_{down}^i+\sum b_iL_{up}^i\) and which only mixes
+  channels automatically has \(\eta^*=0\).
+\item
+  Leakage mainly arises from elementwise nonlinear activations, per-edge
+  weights and attention.
+\item
+  If \(A_\ell\) differs between layers, choose the subspaces layer by
+  layer so that \(V_0=B\) and
+  \(A_\ell V_{\ell-1}\subseteq V_\ell\subseteq K\).
+\item
+  \(\|(I-P_V)AP_V\|_F^2\) can be used as a training penalty.
+\item
+  For nonlinear layers, subtracting the harmonic component from the
+  output is the reliable option. A Jacobian correction is valid only
+  near one state.
+\end{itemize}
+
+\hypertarget{low-rank-implementation-of-vk}{%
+\subsection{Low-rank implementation of
+V=K}\label{low-rank-implementation-of-vk}}
+
+The modification \(E=-HA(I-H)\) is dense but has rank at most \(q\). Let
+\(U\) be the matrix whose columns are an orthonormal basis of the range
+of \(H\). After computing \(y=Ax\), it suffices to apply \[
+y\leftarrow y-U\big(U^T(y-AUU^Tx)\big)
+\] If \(AU\) is precomputed, the extra cost is \(O(Nq)\). Pre-existing
+circulation is left as \(A\) gives it, and only newly created
+circulation is removed.
+
+\textbf{One-step guarantee.} If the true value \(y^*\) has no harmonic
+component, then \[
+\|(I-H)y-y^*\|^2=\|y-y^*\|^2-\|Hy\|^2
+\] so removing the harmonic component does not increase the one-step
+error. No guarantee over multiple steps has been proved.
+
+\hypertarget{closed-form-of-the-local-correction-vk-frobenius}{%
+\subsection{Closed form of the local correction (V=K,
+Frobenius)}\label{closed-form-of-the-local-correction-vk-frobenius}}
+
+Suppose column \(j\) of \(E\) is nonzero only on the neighborhood
+\(N(j)\). The condition is \(U^T(A+E)=\Lambda U^T\) (\(\Lambda\) is
+\(q\times q\)). Let \(U_N\) be the rows \(N(j)\) of \(U\), and \(u_j\)
+the column vector formed from row \(j\) of \(U\). Then \[
+t_j=\Lambda u_j-U^TAe_j,\qquad (Ee_j)_{N(j)}=U_N(U_N^TU_N)^+t_j
+\] and \(\Lambda\) is the least-squares solution minimizing
+\(\sum_j t_j^T(U_N^TU_N)^+t_j\). Every \(t_j\) must lie in the range of
+\(U_N^T\) (it suffices that the columns of \(U_N\) are linearly
+independent).
+
+\hypertarget{experiments}{%
+\section{Experiments}\label{experiments}}
+
+All experiments use 1-cochains on two-dimensional triangle meshes. The code is described in the appendix.
+
+\hypertarget{dense-correction-annulus-mesh-32-edges-dim-b15-dim-z16-q1}{%
+\subsection{Dense correction (annulus mesh: 32 edges, dim B=15, dim
+Z=16,
+q=1)}\label{dense-correction-annulus-mesh-32-edges-dim-b15-dim-z16-q1}}
+
+Operators: uniform diffusion \(I-0.1L_1\); heterogeneous diffusion
+\(I-0.1\,\mathrm{diag}(c/\bar c)L_1\) with \(c=e^{0.8\xi}\), \(\xi\)
+standard normal; Jacobian of a tanh layer \(D(I-0.1L_1)\).
+
+Operator norm:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Operator & β & η* upper bound found & \(\varepsilon_B\) (V=B) & a (V=K) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+uniform diffusion & 0 & 0 & 0 & 0 \\
+heterogeneous diffusion & 0.260 & 0.278 & 0.819 & 0.306 \\
+tanh layer Jacobian & 0.096 & 0.117 & 0.209 & 0.150 \\
+\end{longtable}
+
+Frobenius norm:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Operator & β & η* upper bound found & \(\varepsilon_B\) & a \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+heterogeneous diffusion & 0.260 & 0.306 & 0.989 & 0.306 \\
+tanh layer Jacobian & 0.096 & 0.147 & 0.374 & 0.150 \\
+\end{longtable}
+
+The gain from an intermediate subspace depends on the norm and the
+operator. Operator-norm optimization was approximated by the Schatten-24
+norm, and the values are upper bounds obtained by local optimization.
+
+\hypertarget{local-stencil-restriction-same-mesh-heterogeneous-diffusion}{%
+\subsection{Local stencil restriction (same mesh, heterogeneous
+diffusion)}\label{local-stencil-restriction-same-mesh-heterogeneous-diffusion}}
+
+The stencil consists of edges sharing a vertex (7 per column on
+average).
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Modification & Frobenius & Operator norm & Spectral radius \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+dense V=K & 0.306 & 0.306 & 1.000 \\
+local V=K & 0.675 & 0.569 & \textbf{1.0095} \\
+local V=B & 1.114 & 0.890 & 0.999 \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  The maximum leakage over 200 steps is 0.78 without modification; for
+  the three modifications it is at the level of numerical error.
+\item
+  Local V=K has spectral radius above 1 and may grow in long-time
+  integration.
+\item
+  The best over intermediate dimensions dim W=1--15 was 0.689; nothing
+  better than local V=K (0.675) was found. This is not a proof that none
+  exists.
+\end{itemize}
+
+Circumferential refinement:
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Edges & dense a (Frobenius) & local Frobenius & local operator norm \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+32 & 0.306 & 0.675 & 0.569 \\
+64 & 0.282 & 0.856 & 0.503 \\
+128 & 0.331 & 1.448 & 0.829 \\
+256 & 0.347 & 2.128 & 0.910 \\
+512 & 0.340 & 2.953 & 0.878 \\
+\end{longtable}
+
+\hypertarget{accuracy-1-or-3-holes-50-steps-mean-relative-error-over-5-random-draws}{%
+\subsection{Accuracy (1 or 3 holes, 50 steps, mean relative error over 5
+random
+draws)}\label{accuracy-1-or-3-holes-50-steps-mean-relative-error-over-5-random-draws}}
+
+The initial value has zero harmonic component. ``Hodge'' is the method
+\(P_BAP_B+P_ZAP_Z+HAH\), which blocks all mixing among the three
+components.
+
+\textbf{Case 1.} The truth is uniform diffusion \(I-0.05L_1\); the
+surrogate adds normal random noise of size σ on the stencil.
+
+σ = 0.002:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Edges, holes & no modification & V=K & V=B & Hodge \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+448, 1 & 0.205 & 0.200 & 0.186 & 0.169 \\
+422, 3 & 0.201 & 0.166 & 0.174 & 0.132 \\
+1680, 1 & 0.232 & 0.230 & 0.211 & 0.187 \\
+1522, 3 & 0.222 & 0.214 & 0.203 & 0.170 \\
+\end{longtable}
+
+σ = 0.0005:
+
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+Edges, holes & no modification & V=K & V=B & Hodge \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+448, 1 & 0.051 & 0.050 & 0.047 & 0.042 \\
+422, 3 & 0.049 & 0.041 & 0.043 & 0.033 \\
+1680, 1 & 0.057 & 0.057 & 0.052 & 0.047 \\
+1522, 3 & 0.055 & 0.053 & 0.050 & 0.042 \\
+\end{longtable}
+
+The improvement was about 1--17\% for V=K and about 17--34\% for Hodge.
+(σ=0.01 was excluded from the comparison because errors exceeded 100\%.)
+
+\textbf{Case 2.} The truth itself has heterogeneous viscosity
+\(I-0.05\,\mathrm{diag}(2c/\max c)L_1\), and the surrogate equals the
+truth. Here circulation generation is physical, and the errors
+introduced by the modification are as follows.
+
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+Edges, holes & V=K & V=B & Hodge \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+448, 1 & 0.071 & 0.578 & 0.615 \\
+422, 3 & 0.112 & 0.552 & 0.601 \\
+1680, 1 & 0.026 & 0.479 & 0.519 \\
+1522, 3 & 0.068 & 0.520 & 0.567 \\
+\end{longtable}
+
+\hypertarget{recommended-procedure}{%
+\section{Recommended procedure}\label{recommended-procedure}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  First check which component couplings the true dynamics forbids. If
+  circulation generation is physical, do not block it.
+\item
+  Compute \(\beta\). No modification can be smaller than this.
+\item
+  If only circulation generation is forbidden, use the low-rank
+  projection of Section 3.3.
+\item
+  If all three components separate in your problem, consider the Hodge
+  block projection. Projecting onto \(B,Z\) requires solving linear
+  systems and is more expensive.
+\item
+  Optimize \(V\) only when the original dynamics must be changed as
+  little as possible.
+\item
+  If locality is essential, impose a stability condition as well.
+\end{enumerate}
+
+\(\eta^*\) is the minimal modification cost for blocking leakage, not a
+measure of accuracy.
+
+\hypertarget{limitations-and-open-problems}{%
+\section{Limitations and open
+problems}\label{limitations-and-open-problems}}
+
+\begin{itemize}
+\tightlist
+\item
+  The theorems are standard linear algebra on invariant subspaces; their
+  novelty in the literature has not been investigated.
+\item
+  No actually trained SNN or fluid surrogate was tested. The surrogate
+  errors are artificial random noise.
+\item
+  Nonlinear Navier--Stokes is not treated.
+\item
+  The locality experiments cover only one direction of refinement of the
+  annulus mesh and one set of random weights.
+\item
+  Non-uniform cells with mass matrices, local optimization with
+  stability constraints, and low-dimensional bases for large meshes
+  (low-frequency, Krylov) were not tested.
+\item
+  Next step: train a small SNN and compare the four methods of Section
+  4.3.
+\end{itemize}
+
+\section*{Appendix. Reproduction code}
+The experiment code is in the \texttt{code/} folder of the repository:
+\texttt{exp1\_dense\_correction.py} (Section 4.1),
+\texttt{exp2\_local\_stencil.py} (Section 4.2) and
+\texttt{exp3\_accuracy.py} (Section 4.3). Required packages are NumPy and SciPy.
+The examples are checked numerically by \texttt{check\_examples.py}. Run everything with \texttt{bash\ run\_all.sh}.
+
+\end{document}

@@ -1,0 +1,78 @@
+NOISE 0.0005
+n=12 holes=1 edges=448
+  surrogate none  err=0.0513 (max 0.0629) harm=0.0086
+  surrogate V=K   err=0.0501 (max 0.0628) harm=0.0000
+  surrogate V=B   err=0.0465 (max 0.0551) harm=0.0081
+  surrogate hodge err=0.0424 (max 0.0521) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0712
+  physical  V=K   err=0.0712 (max 0.1351) harm=0.0000
+  physical  V=B   err=0.5777 (max 0.6169) harm=0.0723
+  physical  hodge err=0.6153 (max 0.6633) harm=0.0000
+n=12 holes=3 edges=422
+  surrogate none  err=0.0492 (max 0.0592) harm=0.0257
+  surrogate V=K   err=0.0407 (max 0.0446) harm=0.0000
+  surrogate V=B   err=0.0429 (max 0.0500) harm=0.0180
+  surrogate hodge err=0.0327 (max 0.0380) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.1119
+  physical  V=K   err=0.1119 (max 0.1649) harm=0.0000
+  physical  V=B   err=0.5515 (max 0.5891) harm=0.0786
+  physical  hodge err=0.6006 (max 0.6476) harm=0.0000
+n=24 holes=1 edges=1680
+  surrogate none  err=0.0574 (max 0.0610) harm=0.0069
+  surrogate V=K   err=0.0569 (max 0.0596) harm=0.0000
+  surrogate V=B   err=0.0524 (max 0.0561) harm=0.0070
+  surrogate hodge err=0.0465 (max 0.0481) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0256
+  physical  V=K   err=0.0256 (max 0.0529) harm=0.0000
+  physical  V=B   err=0.4788 (max 0.5210) harm=0.0176
+  physical  hodge err=0.5189 (max 0.5654) harm=0.0000
+n=24 holes=3 edges=1522
+  surrogate none  err=0.0549 (max 0.0652) harm=0.0135
+  surrogate V=K   err=0.0529 (max 0.0630) harm=0.0000
+  surrogate V=B   err=0.0504 (max 0.0576) harm=0.0132
+  surrogate hodge err=0.0419 (max 0.0480) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0684
+  physical  V=K   err=0.0684 (max 0.0766) harm=0.0000
+  physical  V=B   err=0.5198 (max 0.5590) harm=0.0445
+  physical  hodge err=0.5668 (max 0.6045) harm=0.0000
+NOISE 0.002
+n=12 holes=1 edges=448
+  surrogate none  err=0.2050 (max 0.2598) harm=0.0335
+  surrogate V=K   err=0.2004 (max 0.2592) harm=0.0000
+  surrogate V=B   err=0.1855 (max 0.2121) harm=0.0316
+  surrogate hodge err=0.1693 (max 0.2000) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0712
+  physical  V=K   err=0.0712 (max 0.1351) harm=0.0000
+  physical  V=B   err=0.5777 (max 0.6169) harm=0.0723
+  physical  hodge err=0.6153 (max 0.6633) harm=0.0000
+n=12 holes=3 edges=422
+  surrogate none  err=0.2008 (max 0.2425) harm=0.1039
+  surrogate V=K   err=0.1662 (max 0.1835) harm=0.0000
+  surrogate V=B   err=0.1735 (max 0.2037) harm=0.0719
+  surrogate hodge err=0.1324 (max 0.1531) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.1119
+  physical  V=K   err=0.1119 (max 0.1649) harm=0.0000
+  physical  V=B   err=0.5515 (max 0.5891) harm=0.0786
+  physical  hodge err=0.6006 (max 0.6476) harm=0.0000
+n=24 holes=1 edges=1680
+  surrogate none  err=0.2319 (max 0.2445) harm=0.0289
+  surrogate V=K   err=0.2296 (max 0.2421) harm=0.0000
+  surrogate V=B   err=0.2112 (max 0.2248) harm=0.0285
+  surrogate hodge err=0.1872 (max 0.1940) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0256
+  physical  V=K   err=0.0256 (max 0.0529) harm=0.0000
+  physical  V=B   err=0.4788 (max 0.5210) harm=0.0176
+  physical  hodge err=0.5189 (max 0.5654) harm=0.0000
+n=24 holes=3 edges=1522
+  surrogate none  err=0.2216 (max 0.2626) harm=0.0544
+  surrogate V=K   err=0.2135 (max 0.2535) harm=0.0000
+  surrogate V=B   err=0.2034 (max 0.2323) harm=0.0534
+  surrogate hodge err=0.1695 (max 0.1931) harm=0.0000
+  physical  none  err=0.0000 (max 0.0000) harm=0.0684
+  physical  V=K   err=0.0684 (max 0.0766) harm=0.0000
+  physical  V=B   err=0.5198 (max 0.5590) harm=0.0445
+  physical  hodge err=0.5668 (max 0.6045) harm=0.0000
+
+real	1m23.986s
+user	1m22.468s
+sys	0m0.747s

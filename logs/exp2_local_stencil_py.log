@@ -1,0 +1,31 @@
+n=8, nnz per column = 7.0
+  none       fro=0.0000 op=0.0000 max_leak200=7.8e-01 rho=1.0000
+  local V=K  fro=0.6745 op=0.5688 max_leak200=4.7e-15 rho=1.0095
+  local V=B  fro=1.1136 op=0.8895 max_leak200=1.4e-10 rho=0.9986
+  dense V=K  fro=0.3060 op=0.3060 max_leak200=1.9e-15 rho=1.0000
+mid V (r, fro, residual):
+  r= 1 fro=1.0965 res=4.1e-08
+  r= 2 fro=0.9591 res=9.1e-08
+  r= 3 fro=0.9594 res=5.4e-07
+  r= 4 fro=0.8948 res=2.1e-06
+  r= 5 fro=0.8640 res=1.2e-07
+  r= 6 fro=0.8324 res=4.5e-06
+  r= 7 fro=0.7978 res=2.2e-06
+  r= 8 fro=0.8198 res=3.0e-06
+  r= 9 fro=0.7882 res=9.0e-06
+  r=10 fro=0.7964 res=6.2e-06
+  r=11 fro=0.8342 res=8.9e-06
+  r=12 fro=0.7988 res=5.2e-06
+  r=13 fro=0.7239 res=1.6e-06
+  r=14 fro=0.6927 res=3.3e-07
+  r=15 fro=0.6890 res=4.8e-07
+refinement:
+  n=  8 N=  32 dense a=0.3060 local fro=0.6745 local op=0.5688 check=1.5e-16
+  n= 16 N=  64 dense a=0.2817 local fro=0.8560 local op=0.5026 check=4.8e-16
+  n= 32 N= 128 dense a=0.3313 local fro=1.4475 local op=0.8291 check=1.2e-15
+  n= 64 N= 256 dense a=0.3471 local fro=2.1280 local op=0.9100 check=3.9e-16
+  n=128 N= 512 dense a=0.3403 local fro=2.9534 local op=0.8776 check=3.4e-16
+
+real	0m7.823s
+user	0m6.691s
+sys	0m1.065s
